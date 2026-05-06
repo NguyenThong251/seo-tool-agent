@@ -1,0 +1,280 @@
+{
+  "_meta": {
+    "site": "https://huonglieutramhuong.com.vn",
+    "generated": "2026-05-06",
+    "skill": "seo-schema",
+    "notes": "Server-side render trong HTML khởi tạo (theo guidance Google JS SEO 12/2025). Đặt trong head HOẶC ngay trước </body>. Nếu dùng Rank Math, ưu tiên cấu hình Rank Math thay vì hardcode."
+  },
+
+  "organization": {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://huonglieutramhuong.com.vn/#organization",
+    "name": "Công ty TNHH Đầu Tư Thương Mại Trầm Hương",
+    "alternateName": ["Trầm Hương", "Hương Liệu Trầm Hương"],
+    "url": "https://huonglieutramhuong.com.vn",
+    "logo": {
+      "@type": "ImageObject",
+      "@id": "https://huonglieutramhuong.com.vn/#logo",
+      "url": "https://huonglieutramhuong.com.vn/wp-content/uploads/2026/04/Group-358-150x150.png",
+      "width": 150,
+      "height": 150,
+      "caption": "Trầm Hương — Hương Liệu Thực Phẩm",
+      "inLanguage": "vi"
+    },
+    "image": "https://huonglieutramhuong.com.vn/wp-content/uploads/2026/04/Group-358-150x150.png",
+    "description": "Nhà nhập khẩu & phân phối hương liệu thực phẩm B2B tại TP. Hồ Chí Minh — đa dạng hương dạng lỏng, dạng bột, dạng sệt cho ngành mì, bánh kẹo, nước giải khát, snack, gia vị, cà phê, trà, rượu bia.",
+    "foundingDate": "2013",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "3/21 Ấp 4, Xã Đông Thạnh",
+      "addressLocality": "Hóc Môn",
+      "addressRegion": "TP. Hồ Chí Minh",
+      "postalCode": "70000",
+      "addressCountry": "VN"
+    },
+    "contactPoint": [
+      {
+        "@type": "ContactPoint",
+        "telephone": "+84-989-247-217",
+        "contactType": "sales",
+        "areaServed": "VN",
+        "availableLanguage": ["vi", "en"]
+      },
+      {
+        "@type": "ContactPoint",
+        "telephone": "+84-989-247-217",
+        "contactType": "customer support",
+        "areaServed": "VN",
+        "availableLanguage": ["vi"]
+      }
+    ],
+    "sameAs": [
+      "https://huonglieutramhuong.com",
+      "https://www.facebook.com/REPLACE-fanpage-id",
+      "https://www.linkedin.com/company/REPLACE-linkedin-id",
+      "https://www.youtube.com/@REPLACE-youtube-handle"
+    ],
+    "knowsAbout": [
+      "Hương liệu thực phẩm",
+      "Phụ gia thực phẩm",
+      "Food flavor manufacturer Vietnam",
+      "Coconut flavor powder",
+      "Coffee flavor",
+      "Savory seasoning flavor"
+    ]
+  },
+
+  "local-business": {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": "https://huonglieutramhuong.com.vn/#localbusiness",
+    "name": "Trầm Hương — Phân phối hương liệu thực phẩm",
+    "image": "https://huonglieutramhuong.com.vn/wp-content/uploads/2026/04/Group-358-150x150.png",
+    "url": "https://huonglieutramhuong.com.vn",
+    "telephone": "+84-989-247-217",
+    "priceRange": "$$",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "3/21 Ấp 4, Xã Đông Thạnh",
+      "addressLocality": "Hóc Môn",
+      "addressRegion": "TP. Hồ Chí Minh",
+      "postalCode": "70000",
+      "addressCountry": "VN"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "_note": "Cập nhật toạ độ chính xác bằng Google Maps cho 3/21 Ấp 4, Xã Đông Thạnh, Hóc Môn (placeholder)",
+      "latitude": "10.8754",
+      "longitude": "106.5895"
+    },
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"],
+        "opens": "08:00",
+        "closes": "17:30"
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Saturday"],
+        "opens": "08:00",
+        "closes": "12:00"
+      }
+    ],
+    "areaServed": [
+      {"@type": "AdministrativeArea", "name": "TP. Hồ Chí Minh"},
+      {"@type": "Country", "name": "Việt Nam"}
+    ],
+    "parentOrganization": {"@id": "https://huonglieutramhuong.com.vn/#organization"}
+  },
+
+  "website": {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://huonglieutramhuong.com.vn/#website",
+    "url": "https://huonglieutramhuong.com.vn",
+    "name": "Trầm Hương — Hương Liệu Thực Phẩm",
+    "publisher": {"@id": "https://huonglieutramhuong.com.vn/#organization"},
+    "inLanguage": "vi",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://huonglieutramhuong.com.vn/?s={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  },
+
+  "contact-page": {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "@id": "https://huonglieutramhuong.com.vn/lien-he/#contactpage",
+    "url": "https://huonglieutramhuong.com.vn/lien-he/",
+    "name": "Liên hệ — Báo giá hương liệu thực phẩm | Trầm Hương",
+    "description": "Liên hệ Trầm Hương để nhận báo giá sỉ và mẫu thử hương liệu thực phẩm nhập khẩu. Hotline 0989 247 217 — văn phòng tại Hóc Môn, TP.HCM.",
+    "inLanguage": "vi",
+    "isPartOf": {"@id": "https://huonglieutramhuong.com.vn/#website"},
+    "about": {"@id": "https://huonglieutramhuong.com.vn/#organization"},
+    "mainEntity": {"@id": "https://huonglieutramhuong.com.vn/#organization"},
+    "breadcrumb": {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://huonglieutramhuong.com.vn/"},
+        {"@type": "ListItem", "position": 2, "name": "Liên hệ", "item": "https://huonglieutramhuong.com.vn/lien-he/"}
+      ]
+    }
+  },
+
+  "about-page": {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": "https://huonglieutramhuong.com.vn/gioi-thieu/#aboutpage",
+    "url": "https://huonglieutramhuong.com.vn/gioi-thieu/",
+    "name": "Giới thiệu Công ty Trầm Hương — Phân phối hương liệu thực phẩm từ 2013",
+    "description": "Công ty TNHH Đầu Tư Thương Mại Trầm Hương — gần 10 năm nhập khẩu trực tiếp và phân phối hương liệu thực phẩm cho ngành F&B Việt Nam.",
+    "inLanguage": "vi",
+    "isPartOf": {"@id": "https://huonglieutramhuong.com.vn/#website"},
+    "mainEntity": {"@id": "https://huonglieutramhuong.com.vn/#organization"},
+    "breadcrumb": {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://huonglieutramhuong.com.vn/"},
+        {"@type": "ListItem", "position": 2, "name": "Giới thiệu", "item": "https://huonglieutramhuong.com.vn/gioi-thieu/"}
+      ]
+    }
+  },
+
+  "product": {
+    "_template_for": "Mỗi trang /san-pham/{slug}/",
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": "https://huonglieutramhuong.com.vn/san-pham/{slug}/#product",
+    "name": "Hương Hải Sản Dạng Bột — Seafood Flavor Powder",
+    "description": "Hương hải sản dạng bột nhập khẩu (Pháp/Bỉ/Singapore/Hàn Quốc) cho mì ăn liền, snack, bánh phồng tôm — bền mùi, chịu nhiệt, có chứng từ nhập khẩu đầy đủ.",
+    "sku": "TH-HAISAN-BOT-25KG",
+    "mpn": "TH-HAISAN-BOT-25KG",
+    "category": "Hương Mặn > Hương Thủy Sản",
+    "brand": {
+      "@type": "Brand",
+      "name": "Trầm Hương",
+      "logo": "https://huonglieutramhuong.com.vn/wp-content/uploads/2026/04/Group-358-150x150.png"
+    },
+    "manufacturer": {"@id": "https://huonglieutramhuong.com.vn/#organization"},
+    "image": [
+      "https://huonglieutramhuong.com.vn/wp-content/uploads/2026/04/huong-hai-san-dang-bot-1.jpg"
+    ],
+    "url": "https://huonglieutramhuong.com.vn/san-pham/huong-hai-san-dang-bot/",
+    "additionalProperty": [
+      {"@type": "PropertyValue", "name": "Trạng thái", "value": "Dạng bột"},
+      {"@type": "PropertyValue", "name": "Tan trong", "value": "Nước"},
+      {"@type": "PropertyValue", "name": "Quy cách", "value": "25 kg/can"},
+      {"@type": "PropertyValue", "name": "Hạn sử dụng", "value": "24 tháng từ ngày sản xuất"},
+      {"@type": "PropertyValue", "name": "Bảo quản", "value": "Khô ráo, thoáng mát, tránh ánh sáng, ~25°C"},
+      {"@type": "PropertyValue", "name": "Xuất xứ", "value": "Pháp / Bỉ / Singapore / Hàn Quốc"}
+    ],
+    "offers": {
+      "@type": "Offer",
+      "url": "https://huonglieutramhuong.com.vn/lien-he/",
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "businessFunction": "https://purl.org/goodrelations/v1#Sell",
+      "priceCurrency": "VND",
+      "price": "0",
+      "priceSpecification": {
+        "@type": "PriceSpecification",
+        "_note": "Giá B2B theo lô — liên hệ báo giá sỉ. Đặt price=0 + hiển thị note 'Liên hệ báo giá' trong UI; sau khi có giá thực, thay price + bỏ note.",
+        "priceCurrency": "VND",
+        "minPrice": "0",
+        "valueAddedTaxIncluded": false
+      },
+      "seller": {"@id": "https://huonglieutramhuong.com.vn/#organization"},
+      "areaServed": "VN",
+      "eligibleQuantity": {
+        "@type": "QuantitativeValue",
+        "value": "25",
+        "unitCode": "KGM"
+      }
+    },
+    "isRelatedTo": [
+      {"@type": "Product", "name": "Hương Tôm — Shrimp Flavor", "url": "https://huonglieutramhuong.com.vn/san-pham/huong-tom/"},
+      {"@type": "Product", "name": "Hương Mực — Squid Flavor", "url": "https://huonglieutramhuong.com.vn/san-pham/huong-muc/"}
+    ]
+  },
+
+  "blog-posting": {
+    "_template_for": "Mỗi post /tin-tuc/{slug}/",
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://huonglieutramhuong.com.vn/tin-tuc/{slug}/#blogposting",
+    "mainEntityOfPage": {"@id": "https://huonglieutramhuong.com.vn/tin-tuc/{slug}/"},
+    "url": "https://huonglieutramhuong.com.vn/tin-tuc/{slug}/",
+    "headline": "Tiêu đề bài viết (≤ 110 ký tự)",
+    "description": "Mô tả ngắn 150–160 ký tự, chứa primary keyword + giá trị bài.",
+    "image": [
+      "https://huonglieutramhuong.com.vn/wp-content/uploads/{year}/{month}/featured-image.jpg"
+    ],
+    "datePublished": "2026-05-06T09:00:00+07:00",
+    "dateModified": "2026-05-06T09:00:00+07:00",
+    "inLanguage": "vi",
+    "author": {
+      "@type": "Person",
+      "@id": "https://huonglieutramhuong.com.vn/author/nguyen-minh-anh/",
+      "name": "Nguyễn Minh Anh",
+      "jobTitle": "Chuyên gia tư vấn hương liệu",
+      "worksFor": {"@id": "https://huonglieutramhuong.com.vn/#organization"},
+      "url": "https://huonglieutramhuong.com.vn/author/nguyen-minh-anh/"
+    },
+    "publisher": {"@id": "https://huonglieutramhuong.com.vn/#organization"},
+    "isPartOf": {"@id": "https://huonglieutramhuong.com.vn/#website"},
+    "articleSection": "Kiến thức hương liệu",
+    "keywords": [
+      "hương liệu thực phẩm",
+      "phụ gia thực phẩm",
+      "food flavor Vietnam"
+    ],
+    "breadcrumb": {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://huonglieutramhuong.com.vn/"},
+        {"@type": "ListItem", "position": 2, "name": "Tin tức", "item": "https://huonglieutramhuong.com.vn/tin-tuc/"},
+        {"@type": "ListItem", "position": 3, "name": "Tiêu đề bài viết", "item": "https://huonglieutramhuong.com.vn/tin-tuc/{slug}/"}
+      ]
+    }
+  },
+
+  "_implementation_notes": {
+    "rank_math_steps": [
+      "1) Settings → General → Site Language: Tiếng Việt.",
+      "2) Rank Math → Titles & Meta → Local SEO: paste địa chỉ, phone, hours; chọn Person Type = Company; Name = Công ty TNHH Đầu Tư Thương Mại Trầm Hương; Alt = Trầm Hương.",
+      "3) Rank Math → Titles & Meta → Homepage: tab Schema → đổi từ Article sang WebPage (hoặc None) — KHÔNG giữ Article cho home brochure.",
+      "4) Rank Math → Titles & Meta → Pages: title template '%title% %sep% %sitename%' (kiểm tra biến); description template viết tay.",
+      "5) Rank Math → Titles & Meta → Products: Schema = Product; bật 'Use single image'; sửa title template để không kết thúc bằng '-'.",
+      "6) Rank Math → Sitemap: bật module + Regenerate (xem audit kỹ thuật).",
+      "7) Tắt schema microdata duplicate: Astra → Customizer → Schema Markup = OFF (nếu có), WooCommerce → Settings → Products → Display → 'Disable structured data' nếu cần."
+    ],
+    "post_deploy_tests": [
+      "https://search.google.com/test/rich-results — test mỗi loại URL.",
+      "https://validator.schema.org — validate JSON-LD raw.",
+      "GSC → Enhancements → kiểm tra Breadcrumbs, Products, Logos, Organization."
+    ]
+  }
+}
