@@ -1,3 +1,0 @@
--r data_sources/requirements.txt
-pytest
-pytest-cov

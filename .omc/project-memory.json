@@ -1,0 +1,58 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1778117969263,
+  "projectRoot": "D:\\seo-skills\\huonglieutramhuong.com.vn",
+  "techStack": {
+    "languages": [],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "seomachine": {
+      "path": "seomachine",
+      "purpose": null,
+      "fileCount": 25,
+      "lastAccessed": 1778117969235,
+      "keyFiles": [
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "data-sources-setup.md",
+        "LICENSE",
+        "NEXT-STEPS.md"
+      ]
+    },
+    "seomachine\\config": {
+      "path": "seomachine\\config",
+      "purpose": "Configuration files",
+      "fileCount": 2,
+      "lastAccessed": 1778117969236,
+      "keyFiles": [
+        "competitors.example.json",
+        "competitors.json"
+      ]
+    }
+  },
+  "hotPaths": [],
+  "userDirectives": []
+}
