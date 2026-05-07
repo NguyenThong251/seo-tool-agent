@@ -29,11 +29,31 @@ def load_competitors():
     """Load competitor lists from config file."""
     config_path = os.path.join(os.path.dirname(__file__), 'config', 'competitors.json')
     if os.path.exists(config_path):
-        with open(config_path) as f:
+        with open(config_path, encoding='utf-8') as f:
             config = json.load(f)
         return config.get('direct_competitors', []), config.get('content_competitors', [])
     print("WARNING: config/competitors.json not found. See config/competitors.example.json")
     return [], []
+
+
+def load_keyword_seeds():
+    """Load keyword seeds from competitors config for fallback mode."""
+    config_path = os.path.join(os.path.dirname(__file__), 'config', 'competitors.json')
+    if not os.path.exists(config_path):
+        return []
+    with open(config_path, encoding='utf-8') as f:
+        config = json.load(f)
+    seeds = []
+    for key in ("bofu_keywords", "mofu_keywords", "key_queries", "alternative_keywords"):
+        seeds.extend(config.get(key, []))
+    # dedupe preserve order
+    seen = set()
+    out = []
+    for kw in seeds:
+        if kw and kw not in seen:
+            seen.add(kw)
+            out.append(kw)
+    return out
 
 
 DIRECT_COMPETITORS, CONTENT_COMPETITORS = load_competitors()
@@ -79,6 +99,7 @@ def main():
 
     # Analyze competitors
     all_competitors = DIRECT_COMPETITORS + CONTENT_COMPETITORS
+    keyword_seeds = load_keyword_seeds()
     print(f"\n3. Analyzing {len(all_competitors)} competitors...")
 
     competitor_gaps = []
@@ -95,6 +116,26 @@ def main():
                 position_max=20,  # Top 20 only
                 limit=300  # Reasonable limit to manage API costs
             )
+
+            if not comp_keywords and keyword_seeds:
+                print(f"      Domain-keyword endpoint unavailable; falling back to seed SERP scan...")
+                comp_keywords = []
+                for seed_kw in keyword_seeds:
+                    serp = dfs.get_serp_data(seed_kw, limit=30)
+                    for row in serp.get("organic_results", []):
+                        domain_hit = (row.get("domain") or "")
+                        pos = row.get("position") or 999
+                        if competitor in domain_hit and pos <= 20:
+                            comp_keywords.append(
+                                {
+                                    "keyword": seed_kw,
+                                    "position": pos,
+                                    "search_volume": serp.get("search_volume", 0) or 0,
+                                    "cpc": serp.get("cpc", 0) or 0,
+                                    "difficulty": 50,
+                                }
+                            )
+                            break
 
             if not comp_keywords:
                 print(f"      No data available for {competitor}")
@@ -209,8 +250,53 @@ def main():
             enriched_gaps.append(gap)
 
         except Exception as e:
-            print(f"   Error enriching '{gap['keyword']}': {e}")
-            continue
+            print(f"   Error enriching '{gap['keyword']}': {e} (using basic fallback scoring)")
+            # Fallback: keep opportunity instead of dropping it entirely
+            gap['search_intent'] = gap.get('search_intent', 'unknown')
+            gap['intent_confidence'] = gap.get('intent_confidence', 0)
+            gap['content_type'] = gap.get('content_type', 'guide')
+
+            # Basic weighted score fallback (0-100)
+            vol = float(gap.get('search_volume') or 0)
+            pos = float(gap.get('competitor_position') or 20)
+            diff = float(gap.get('difficulty') or 50)
+            volume_score = min(100.0, vol / 10.0) if vol > 0 else 30.0
+            position_score = max(0.0, 100.0 - ((pos - 1) * 4.0))
+            competition_score = max(0.0, 100.0 - diff)
+            intent_score = 50.0
+            cluster_score = 60.0
+            ctr_score = 50.0
+            freshness_score = 50.0
+            trend_score = 50.0
+
+            fallback_score = (
+                volume_score * 0.25
+                + position_score * 0.20
+                + intent_score * 0.20
+                + competition_score * 0.15
+                + cluster_score * 0.10
+                + ctr_score * 0.05
+                + freshness_score * 0.05
+                + trend_score * 0.05
+            )
+            gap['opportunity_score'] = round(fallback_score, 2)
+            gap['priority'] = (
+                'CRITICAL' if fallback_score >= 80 else
+                'HIGH' if fallback_score >= 65 else
+                'MEDIUM' if fallback_score >= 50 else
+                'LOW'
+            )
+            gap['score_breakdown'] = {
+                'volume_score': volume_score,
+                'position_score': position_score,
+                'intent_score': intent_score,
+                'competition_score': competition_score,
+                'cluster_score': cluster_score,
+                'ctr_score': ctr_score,
+                'freshness_score': freshness_score,
+                'trend_score': trend_score,
+            }
+            enriched_gaps.append(gap)
 
     # Sort by opportunity score
     enriched_gaps.sort(key=lambda x: x['opportunity_score'], reverse=True)
@@ -288,7 +374,7 @@ def is_relevant_keyword(keyword: str) -> bool:
     # Load from config if available, otherwise accept all keywords
     config_path = os.path.join(os.path.dirname(__file__), 'config', 'competitors.json')
     if os.path.exists(config_path):
-        with open(config_path) as f:
+        with open(config_path, encoding='utf-8') as f:
             config = json.load(f)
         relevant_terms = config.get('relevant_terms', [])
         if not relevant_terms:
@@ -368,7 +454,7 @@ def write_markdown_report(gaps: List[Dict[str, Any]], total_found: int):
     date_str = datetime.now().strftime('%Y-%m-%d')
     filename = f"research/competitor-gaps-{date_str}.md"
 
-    with open(filename, 'w') as f:
+    with open(filename, 'w', encoding='utf-8') as f:
         f.write(f"# Competitor Content Gap Analysis\n\n")
         f.write(f"**Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M')}\n\n")
         f.write(f"**Strategy:** Identify proven demand areas where competitors rank but we don't\n\n")

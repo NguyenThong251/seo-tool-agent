@@ -280,7 +280,7 @@ def write_roadmap_report(roadmap: Dict[str, Any], results: Dict[str, str]):
     date_str = datetime.now().strftime('%Y-%m-%d')
     filename = f"research/ROADMAP-{date_str}.md"
 
-    with open(filename, 'w') as f:
+    with open(filename, 'w', encoding='utf-8') as f:
         f.write(f"# Content Strategy Roadmap\n\n")
         f.write(f"**Generated:** {roadmap['generated']}\n\n")
         f.write(f"**Purpose:** Unified, actionable content roadmap from comprehensive SEO research\n\n")

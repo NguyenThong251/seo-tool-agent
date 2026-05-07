@@ -2,7 +2,7 @@
 WordPress Publisher Module
 
 Publishes draft articles to WordPress as draft posts via the REST API.
-Supports Yoast SEO meta fields (title, description, focus keyphrase).
+Supports SEO meta fields via custom REST plugin (Yoast/Rank Math compatible).
 """
 
 import os
@@ -320,8 +320,8 @@ class WordPressPublisher:
         """
         Set Yoast SEO meta fields on a post, page, or custom post type
 
-        Requires the SEO Machine Yoast REST plugin to be installed:
-        wp-content/mu-plugins/seo-machine-yoast-rest.php
+        Requires the SEO Machine SEO REST plugin to be installed:
+        wp-content/mu-plugins/seo-machine-seo-rest.php
 
         Args:
             post_id: WordPress post ID

@@ -8,7 +8,7 @@ import os
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional, Any
 from googleapiclient.discovery import build
-from google.oauth2 import service_account
+from data_sources.modules.google_auth import resolve_google_credentials
 
 class GoogleSearchConsole:
     """Google Search Console data fetcher"""
@@ -27,13 +27,13 @@ class GoogleSearchConsole:
         if not self.site_url:
             raise ValueError("GSC_SITE_URL must be provided or set in environment")
 
-        if not credentials_path or not os.path.exists(credentials_path):
-            raise ValueError(f"Credentials file not found: {credentials_path}")
-
-        # Initialize client
-        credentials = service_account.Credentials.from_service_account_file(
-            credentials_path,
-            scopes=['https://www.googleapis.com/auth/webmasters.readonly']
+        # Initialize client with configured auth mode
+        credentials = resolve_google_credentials(
+            scopes=['https://www.googleapis.com/auth/webmasters.readonly'],
+            service_account_path=credentials_path or "",
+            auth_mode=os.getenv("GOOGLE_AUTH_MODE", "service_account"),
+            oauth_client_secrets_path=os.getenv("GOOGLE_OAUTH_CLIENT_SECRETS", ""),
+            oauth_token_path=os.getenv("GOOGLE_OAUTH_TOKEN_PATH", ""),
         )
 
         self.service = build('searchconsole', 'v1', credentials=credentials)

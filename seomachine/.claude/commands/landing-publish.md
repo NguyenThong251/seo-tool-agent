@@ -20,7 +20,7 @@ Use this command to publish landing pages to WordPress as pages (not blog posts)
 2. Checks landing page score (must be ≥75)
 3. Parses markdown and metadata
 4. Creates WordPress page via REST API
-5. Sets Yoast SEO fields
+5. Sets SEO plugin fields (Yoast/Rank Math, based on plugin setup)
 6. Returns edit URL for review
 
 ## Prerequisites
@@ -82,7 +82,7 @@ if score['overall_score'] < 75:
 1. Parse metadata from file header
 2. Extract main content (markdown)
 3. Convert markdown to HTML
-4. Prepare Yoast SEO fields
+4. Prepare SEO plugin fields
 
 ### Step 4: WordPress API Call
 

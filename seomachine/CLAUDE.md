@@ -56,7 +56,7 @@ Located in `data_sources/modules/`. The Content Analyzer chains:
 - `google_search_console.py` - Rankings and impressions
 - `dataforseo.py` - SERP positions, keyword metrics
 - `data_aggregator.py` - Combines all sources into unified analytics
-- `wordpress_publisher.py` - Publishes to WordPress with Yoast SEO metadata
+- `wordpress_publisher.py` - Publishes to WordPress with SEO metadata (Yoast/Rank Math)
 
 ### Opportunity Scoring
 
@@ -102,4 +102,4 @@ Rewrites go to `rewrites/`. Landing pages go to `landing-pages/`. Audits go to `
 
 ## WordPress Integration
 
-Publishing uses the WordPress REST API with a custom MU-plugin (`wordpress/seo-machine-yoast-rest.php`) that exposes Yoast SEO fields. Articles are published in WordPress block format (HTML comments in Markdown files).
+Publishing uses the WordPress REST API with a custom MU-plugin (`wordpress/seo-machine-seo-rest.php`) that exposes Yoast SEO and Rank Math SEO fields. Articles are published in WordPress block format (HTML comments in Markdown files).

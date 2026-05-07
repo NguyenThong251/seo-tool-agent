@@ -18,7 +18,7 @@ load_dotenv()
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "data_sources"))
 
 from modules.google_search_console import GoogleSearchConsole
-from modules.dataforseo import DataForSEO
+# from modules.dataforseo import DataForSEO  # TEMP disabled per user request
 from modules.google_analytics import GoogleAnalytics
 from modules.opportunity_scorer import OpportunityScorer, OpportunityType
 from modules.search_intent_analyzer import SearchIntentAnalyzer
@@ -59,12 +59,8 @@ def main():
         print(f"   ✗ GSC Error: {e}")
         return
 
-    try:
-        dfs = DataForSEO()
-        print("   ✓ DataForSEO connected")
-    except Exception as e:
-        print(f"   ⚠ DataForSEO Error: {e}")
-        dfs = None
+    dfs = None
+    print("   - DataForSEO skipped (disabled)")
 
     try:
         ga = GoogleAnalytics()
@@ -86,6 +82,8 @@ def main():
 
     if not quick_wins:
         print("   No quick win opportunities found.")
+        print("   Generating keyword priority matrix from all available GSC keywords...")
+        write_keyword_priority_matrix(gsc, scorer)
         return
 
     print(f"   ✓ Found {len(quick_wins)} quick win opportunities")
@@ -291,6 +289,7 @@ def main():
         f"\n\n4. Writing report to research/quick-wins-{datetime.now().strftime('%Y-%m-%d')}.md..."
     )
     write_markdown_report(detailed_opportunities)
+    write_keyword_priority_matrix(gsc, scorer)
 
     print("\n" + "=" * 80)
     print("✅ RESEARCH COMPLETE")
@@ -347,7 +346,7 @@ def write_markdown_report(opportunities):
     date_str = datetime.now().strftime("%Y-%m-%d")
     filename = f"research/quick-wins-{date_str}.md"
 
-    with open(filename, "w") as f:
+    with open(filename, "w", encoding="utf-8") as f:
         f.write(f"# Quick Win Opportunities\n\n")
         f.write(f"**Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M')}\n\n")
         f.write(
@@ -461,6 +460,139 @@ def write_markdown_report(opportunities):
         f.write(f"5. **Iterate:** Continue with next set of opportunities\n\n")
 
     print(f"   ✓ Report saved: {filename}")
+
+
+def _intent_score(keyword: str) -> float:
+    keyword_l = keyword.lower()
+    high_intent_terms = [
+        "mua", "bao gia", "giá", "gia si", "sỉ", "supplier",
+        "nha phan phoi", "nhập khẩu", "import", "wholesale"
+    ]
+    medium_intent_terms = ["la gi", "là gì", "cach", "hướng dẫn", "guide", "so sanh", "vs"]
+
+    if any(t in keyword_l for t in high_intent_terms):
+        return 90.0
+    if any(t in keyword_l for t in medium_intent_terms):
+        return 60.0
+    return 40.0
+
+
+def _competition_score(keyword: str) -> float:
+    words = len(keyword.split())
+    # Long-tail often lower competition
+    if words >= 6:
+        return 85.0
+    if words >= 4:
+        return 70.0
+    return 50.0
+
+
+def _cluster_score(keyword: str) -> float:
+    cluster_terms = [
+        "hương liệu", "huong lieu", "phụ gia", "phu gia", "thực phẩm",
+        "thuc pham", "hương dừa", "cà phê", "coa", "cq"
+    ]
+    return 80.0 if any(t in keyword.lower() for t in cluster_terms) else 40.0
+
+
+def _position_score(position: float) -> float:
+    # Higher score for easier gains (positions close to page 1)
+    if position <= 3:
+        return 35.0
+    if position <= 10:
+        return 70.0
+    if position <= 20:
+        return 95.0
+    if position <= 30:
+        return 65.0
+    return 40.0
+
+
+def _expected_ctr(position: float) -> float:
+    if position <= 3:
+        return 0.20
+    if position <= 10:
+        return 0.05
+    if position <= 20:
+        return 0.018
+    return 0.01
+
+
+def write_keyword_priority_matrix(gsc, scorer):
+    """Generate keyword-priority-matrix.md with 50 prioritized keywords."""
+    keywords = gsc.get_keyword_positions(days=90)
+    keywords = [k for k in keywords if k.get("impressions", 0) >= 10]
+    if not keywords:
+        print("   ⚠ No keyword data available for keyword-priority-matrix.md")
+        return
+
+    max_impr = max(k.get("impressions", 0) for k in keywords) or 1
+    ranked = []
+    for kw in keywords:
+        keyword = kw.get("keyword", "")
+        pos = float(kw.get("position", 100))
+        impr = float(kw.get("impressions", 0))
+        clicks = float(kw.get("clicks", 0))
+        ctr = (clicks / impr) if impr > 0 else 0.0
+
+        volume_score = min(100.0, (impr / max_impr) * 100.0)
+        position_score = _position_score(pos)
+        intent_score = _intent_score(keyword)
+        competition_score = _competition_score(keyword)
+        cluster_score = _cluster_score(keyword)
+        ctr_gap = max(0.0, _expected_ctr(pos) - ctr)
+        ctr_score = min(100.0, (ctr_gap / 0.12) * 100.0)
+        freshness_score = 50.0
+        trend_score = 50.0
+
+        final_score = (
+            volume_score * 0.25
+            + position_score * 0.20
+            + intent_score * 0.20
+            + competition_score * 0.15
+            + cluster_score * 0.10
+            + ctr_score * 0.05
+            + freshness_score * 0.05
+            + trend_score * 0.05
+        )
+
+        ranked.append({
+            "keyword": keyword,
+            "position": pos,
+            "impressions": int(impr),
+            "clicks": int(clicks),
+            "ctr": ctr * 100.0,
+            "priority_score": final_score,
+            "breakdown": {
+                "volume": volume_score,
+                "position": position_score,
+                "intent": intent_score,
+                "competition": competition_score,
+                "cluster": cluster_score,
+                "ctr": ctr_score,
+                "freshness": freshness_score,
+                "trend": trend_score,
+            },
+        })
+
+    ranked.sort(key=lambda x: x["priority_score"], reverse=True)
+    top50 = ranked[:50]
+    date_str = datetime.now().strftime("%Y-%m-%d")
+    filename = "research/keyword-priority-matrix.md"
+
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write("# Keyword Priority Matrix\n\n")
+        f.write(f"**Generated:** {date_str}\n\n")
+        f.write("**Scoring model:** Volume (25%), Position (20%), Intent (20%), Competition (15%), Cluster (10%), CTR (5%), Freshness (5%), Trend (5%)\n\n")
+        f.write(f"**Total ranked keywords:** {len(top50)}\n\n")
+        f.write("| # | Keyword | Pos | Impr | Clicks | CTR | Priority Score |\n")
+        f.write("|---|---|---:|---:|---:|---:|---:|\n")
+        for i, item in enumerate(top50, 1):
+            f.write(
+                f"| {i} | {item['keyword']} | {item['position']:.1f} | {item['impressions']:,} | "
+                f"{item['clicks']} | {item['ctr']:.2f}% | {item['priority_score']:.2f} |\n"
+            )
+    print(f"   ✓ Priority matrix saved: {filename}")
 
 
 if __name__ == "__main__":

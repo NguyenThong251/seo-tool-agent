@@ -32,7 +32,7 @@ Publishes a draft article from this project to WordPress as a Draft, with all SE
 1. **Parses the draft file** - Extracts all metadata from frontmatter
 2. **Converts Markdown to HTML** - Formats content for WordPress
 3. **Creates WordPress draft** - Posts via REST API with status "draft"
-4. **Sets Yoast SEO fields**:
+4. **Sets SEO plugin fields** (Yoast by default, Rank Math supported by plugin):
    - SEO Title (from Meta Title)
    - Meta Description
    - Focus Keyphrase (from Target Keyword)

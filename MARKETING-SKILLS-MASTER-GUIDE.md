@@ -290,7 +290,7 @@ PILLAR 5: Local / B2B
 
 # Python scripts của seomachine
 python3 research_competitor_gaps.py
-python3 seo_competitor_analysis.py
+python3 seo_competitor_analysis.py # Toàn bộ từ khóa theo cluster + scoring chua có credit nhưng có thể dựa theo
 ```
 
 **Tìm:** Content gap mà đối thủ chưa có → đây là cơ hội lên top nhanh nhất.
@@ -656,7 +656,7 @@ Vẫn dùng được đầy đủ tính năng viết content — chỉ thiếu d
 
 ```bash
 # Cài WordPress plugin
-cp wordpress/seo-machine-yoast-rest.php /wp-content/mu-plugins/
+cp wordpress/seo-machine-seo-rest.php /wp-content/mu-plugins/
 
 # Config trong .env
 WORDPRESS_URL=https://huonglieutramhuong.com.vn

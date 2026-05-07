@@ -19,12 +19,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'data_sources', 'modu
 
 from dataforseo import DataForSEO
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 
 def load_config():
     """Load configuration from config file."""
     config_path = os.path.join(os.path.dirname(__file__), 'config', 'competitors.json')
     if os.path.exists(config_path):
-        with open(config_path) as f:
+        with open(config_path, encoding="utf-8") as f:
             return json.load(f)
     print("WARNING: config/competitors.json not found. See config/competitors.example.json")
     return {}

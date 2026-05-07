@@ -9,6 +9,7 @@ import base64
 import requests
 from typing import Dict, List, Optional, Any
 from datetime import datetime
+from urllib.parse import urlparse
 
 
 class DataForSEO:
@@ -24,28 +25,76 @@ class DataForSEO:
         """
         self.login = login or os.getenv("DATAFORSEO_LOGIN")
         self.password = password or os.getenv("DATAFORSEO_PASSWORD")
+        self.serpapi_key = os.getenv("SERPAPI_API_KEY", "").strip()
+        self.provider = (os.getenv("SEO_DATA_PROVIDER", "auto") or "auto").strip().lower()
         self.base_url = os.getenv("DATAFORSEO_BASE_URL", "https://api.dataforseo.com")
 
-        if not self.login or not self.password:
-            raise ValueError("DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD must be set")
+        if self.provider == "auto":
+            if self.login and self.password:
+                self.provider = "dataforseo"
+            elif self.serpapi_key:
+                self.provider = "serpapi"
+            else:
+                raise ValueError(
+                    "Set DATAFORSEO_LOGIN/DATAFORSEO_PASSWORD or SERPAPI_API_KEY."
+                )
 
-        # Create auth header
-        cred = f"{self.login}:{self.password}"
-        encoded_cred = base64.b64encode(cred.encode("ascii")).decode("ascii")
-        self.headers = {
-            "Authorization": f"Basic {encoded_cred}",
-            "Content-Type": "application/json",
-        }
+        if self.provider == "dataforseo" and (not self.login or not self.password):
+            raise ValueError("DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD must be set")
+        if self.provider == "serpapi" and not self.serpapi_key:
+            raise ValueError("SERPAPI_API_KEY must be set when SEO_DATA_PROVIDER=serpapi")
+
+        self.headers = {"Content-Type": "application/json"}
+        if self.provider == "dataforseo":
+            cred = f"{self.login}:{self.password}"
+            encoded_cred = base64.b64encode(cred.encode("ascii")).decode("ascii")
+            self.headers["Authorization"] = f"Basic {encoded_cred}"
 
         self.session = requests.Session()
         self.session.headers.update(self.headers)
 
     def _post(self, endpoint: str, data: List[Dict]) -> Dict:
         """Make POST request to DataForSEO API"""
+        if self.provider != "dataforseo":
+            raise requests.HTTPError(
+                "DataForSEO endpoint requested while provider is not dataforseo"
+            )
         url = f"{self.base_url}{endpoint}"
         response = self.session.post(url, json=data)
-        response.raise_for_status()
+        try:
+            response.raise_for_status()
+        except requests.HTTPError as e:
+            status = response.status_code
+            body = response.text[:500] if response.text else ""
+            if status == 401:
+                raise requests.HTTPError(
+                    f"DataForSEO authentication failed (401) at {endpoint}. "
+                    "Check DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD in .env. "
+                    f"Response: {body}",
+                    response=response,
+                ) from e
+            raise requests.HTTPError(
+                f"DataForSEO request failed ({status}) at {endpoint}. Response: {body}",
+                response=response,
+            ) from e
         return response.json()
+
+    def _serpapi_search(self, keyword: str, limit: int = 100) -> Dict[str, Any]:
+        """Query SerpAPI Google organic results."""
+        params = {
+            "engine": "google",
+            "q": keyword,
+            "api_key": self.serpapi_key,
+            "num": min(max(limit, 10), 100),
+            "gl": "vn",
+            "hl": "vi",
+        }
+        response = self.session.get("https://serpapi.com/search.json", params=params, timeout=60)
+        response.raise_for_status()
+        data = response.json()
+        if data.get("error"):
+            raise requests.HTTPError(f"SerpAPI error: {data['error']}")
+        return data
 
     def _first_task(self, response: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         tasks = response.get("tasks")
@@ -82,6 +131,30 @@ class DataForSEO:
         Returns:
             List of ranking data for each keyword
         """
+        if self.provider == "serpapi":
+            results = []
+            for keyword in keywords:
+                serp = self.get_serp_data(keyword, limit=100)
+                position = None
+                url = None
+                for row in serp.get("organic_results", []):
+                    if domain in (row.get("domain") or ""):
+                        position = row.get("position")
+                        url = row.get("url")
+                        break
+                results.append(
+                    {
+                        "keyword": keyword,
+                        "domain": domain,
+                        "position": position,
+                        "url": url,
+                        "ranking": position is not None,
+                        "search_volume": serp.get("search_volume"),
+                        "cpc": serp.get("cpc"),
+                    }
+                )
+            return results
+
         tasks = []
         for keyword in keywords:
             tasks.append(
@@ -147,6 +220,47 @@ class DataForSEO:
         Returns:
             Dict with SERP data including all ranking pages
         """
+        if self.provider == "serpapi":
+            raw = self._serpapi_search(keyword, limit=limit)
+            organic_results = []
+            for item in raw.get("organic_results", [])[:limit]:
+                link = item.get("link", "")
+                domain = ""
+                try:
+                    domain = urlparse(link).netloc
+                except Exception:
+                    domain = ""
+                organic_results.append(
+                    {
+                        "position": item.get("position"),
+                        "url": link,
+                        "domain": domain,
+                        "title": item.get("title"),
+                        "description": item.get("snippet"),
+                        "breadcrumb": item.get("displayed_link"),
+                    }
+                )
+
+            features = []
+            if raw.get("answer_box"):
+                features.append("answer_box")
+            if raw.get("related_questions"):
+                features.append("people_also_ask")
+            if raw.get("local_results"):
+                features.append("local_pack")
+            if raw.get("inline_images"):
+                features.append("images")
+
+            return {
+                "keyword": keyword,
+                "search_volume": None,
+                "cpc": None,
+                "competition": None,
+                "organic_results": organic_results,
+                "features": list(set(features)),
+                "total_results": len(organic_results),
+            }
+
         data = [
             {
                 "keyword": keyword,
@@ -449,6 +563,70 @@ class DataForSEO:
             "domain_rank": metrics.get("organic", {}).get("rank"),
             "backlinks": metrics.get("backlinks", {}),
         }
+
+    def get_domain_keywords(
+        self,
+        domain: str,
+        position_max: int = 20,
+        limit: int = 300,
+        location_code: int = 2840,
+        language_code: str = "en",
+    ) -> List[Dict[str, Any]]:
+        """
+        Get keywords a domain ranks for.
+
+        Returns:
+            List of dicts: keyword, position, search_volume, cpc, competition
+        """
+        if self.provider == "serpapi":
+            # SerpAPI doesn't provide direct domain-ranked-keywords endpoint like DataForSEO Labs.
+            return []
+
+        data = [
+            {
+                "target": domain,
+                "location_code": location_code,
+                "language_code": language_code,
+                "limit": limit,
+                "order_by": ["keyword_data.keyword_info.search_volume,desc"],
+                "filters": [
+                    [
+                        "ranked_serp_element.serp_item.rank_absolute",
+                        "<=",
+                        position_max,
+                    ]
+                ],
+            }
+        ]
+
+        response = self._post("/v3/dataforseo_labs/google/ranked_keywords/live", data)
+        if response.get("status_code") != 20000:
+            return []
+
+        task = self._first_task(response)
+        if not task or task.get("status_code") != 20000:
+            return []
+
+        result = self._first_result(task)
+        if result is None:
+            return []
+
+        keywords = []
+        for item in result.get("items", []):
+            keyword_data = item.get("keyword_data", {})
+            keyword_info = keyword_data.get("keyword_info", {})
+            ranked_item = item.get("ranked_serp_element", {}).get("serp_item", {})
+            keywords.append(
+                {
+                    "keyword": keyword_data.get("keyword"),
+                    "position": ranked_item.get("rank_absolute"),
+                    "search_volume": keyword_info.get("search_volume"),
+                    "cpc": keyword_info.get("cpc"),
+                    "competition": keyword_info.get("competition"),
+                }
+            )
+
+        return keywords
 
     def check_ranking_history(
         self, domain: str, keyword: str, months_back: int = 3
