@@ -72,6 +72,17 @@ powershell -ExecutionPolicy Bypass -File claude-seo\install.ps1
 # Hoặc qua Claude Code plugin
 /plugin marketplace add AgriciDaniel/claude-seo
 /plugin install claude-seo@AgriciDaniel-claude-seo
+
+Cách 1: Dùng script PowerShell có sẵn trong repo
+powershellgit clone --depth 1 https://github.com/AgriciDaniel/claude-seo.git
+powershell -ExecutionPolicy Bypass -File claude-seo\install.ps1
+Nếu bạn đã clone rồi (vì bạn đang ở trong thư mục D:\seo-skills\claude-seo):
+powershellpowershell -ExecutionPolicy Bypass -File install.ps1
+
+Cách 2: Dùng Git Bash thay vì PowerShell
+Nếu bạn có Git for Windows cài rồi, mở Git Bash (không phải PowerShell) rồi chạy:
+bashbash install.sh
+
 ```
 
 Sau khi cài, skills thường nằm ở:
